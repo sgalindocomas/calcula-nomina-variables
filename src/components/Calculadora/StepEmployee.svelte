@@ -4,11 +4,19 @@
     
     let { employee = $bindable() } = $props();
 
-    const categorias = Object.entries(data.categorias).map(([key, cat]) => ({
-        key,
-        nombre: cat.nombre,
-        trienios: Object.keys(cat.trienios)
-    }));
+    const categorias = Object.entries(data.categorias)
+        .map(([key, cat]) => ({
+            key,
+            nombre: cat.nombre,
+            trienios: Object.keys(cat.trienios)
+        }))
+        .sort((a, b) => {
+            const aIsTes = a.key.startsWith('tes_');
+            const bIsTes = b.key.startsWith('tes_');
+            if (aIsTes && !bIsTes) return -1;
+            if (!aIsTes && bIsTes) return 1;
+            return 0;
+        });
 
     let selectedCatTrienios = $derived(
         categorias.find(c => c.key === employee.categoryKey)?.trienios || []

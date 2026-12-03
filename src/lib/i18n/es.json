@@ -58,7 +58,12 @@
     "categories": {
       "tes_conductor": "TES Conductor",
       "tes_ayudante": "TES Ayudante",
-      "tes_portalliteras": "TES Portalliteras"
+      "tes_portalliteras": "TES Portalliteras",
+      "cap_trafic": "Jefe de Tráfico",
+      "cap_equip": "Jefe de Equipo",
+      "dui": "Enfermero",
+      "mecanico": "Mecánico",
+      "telefonista": "Telefonista"
     },
     "nav": {
       "back": "Atrás",
