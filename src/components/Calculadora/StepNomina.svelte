@@ -1,5 +1,5 @@
 <script>
-    import { data, getCategoryData, getPriceHour } from '../../lib/data.js';
+    import { calculateFullPayroll } from '../../lib/payroll-logic.js';
     import { trackUmamiEvent } from '../../lib/analytics.js';
     import { t } from '../../lib/i18n/index.svelte.js';
 
@@ -17,81 +17,35 @@
     function calculateSimulation() {
         trackUmamiEvent('Simular Nomina');
         
-        const catData = getCategoryData(employee.categoryKey);
-        if (!catData) return;
-        
-        const salarioBase = catData.salario_base || 0;
-        const compFormacion = catData.comp_formacion || 0;
-        const antiguedad = catData.trienios[employee.trienio] || 0;
-        const plusAsistencia = data.conceptos_comunes.plus_asistencia_puntualidad || 0;
-        
-        const basePagaExtra = salarioBase + compFormacion + antiguedad;
-        const fijosSuma = basePagaExtra + plusAsistencia;
-        
-        let variablesSuma = 0;
-        let prolongationSuma = 0;
-        let devengosList = [];
-        
-        if (totals) {
-            const p_hora = getPriceHour(employee.categoryKey, employee.trienio);
-            
-            const v_comp = totals.comp_hours * p_hora;
-            const v_prolong = (totals.prolongation_mins / 60) * p_hora;
-            const v_night = totals.night_hours * catData.precio_nocturnidad;
-            const v_sunday = totals.sunday_hours * data.conceptos_comunes.precio_domingo;
-            const v_flocal = totals.f_local_hours * data.conceptos_comunes.precio_festivo_local;
-            const v_fespecial = totals.f_especial_hours * data.conceptos_comunes.precio_festivo_especial;
-            const v_fnolocal = totals.f_no_local_hours * data.conceptos_comunes.precio_festivo_no_local;
-            const v_diets = totals.diets * data.conceptos_comunes.precio_dieta;
-            
-            prolongationSuma = v_prolong;
-            
-            if(v_comp > 0) devengosList.push({ name: t('calc.step4.comp_hours'), val: v_comp, detail: `${fmt(totals.comp_hours)} h x ${eur.format(p_hora)}` });
-            if(v_prolong > 0) devengosList.push({ name: t('calc.step4.prolongation'), val: v_prolong, detail: `${fmt(totals.prolongation_mins/60)} h x ${eur.format(p_hora)}` });
-            if(v_night > 0) devengosList.push({ name: t('calc.step4.night_hours'), val: v_night, detail: `${fmt(totals.night_hours)} h x ${eur.format(catData.precio_nocturnidad)}` });
-            if(v_sunday > 0) devengosList.push({ name: t('calc.step4.sunday_hours'), val: v_sunday, detail: `${fmt(totals.sunday_hours)} h x ${eur.format(data.conceptos_comunes.precio_domingo)}` });
-            if(v_flocal > 0) devengosList.push({ name: t('calc.step4.flocal'), val: v_flocal, detail: `${fmt(totals.f_local_hours)} h x ${eur.format(data.conceptos_comunes.precio_festivo_local)}` });
-            if(v_fespecial > 0) devengosList.push({ name: t('calc.step4.fespecial'), val: v_fespecial, detail: `${fmt(totals.f_especial_hours)} h x ${eur.format(data.conceptos_comunes.precio_festivo_especial)}` });
-            if(v_fnolocal > 0) devengosList.push({ name: t('calc.step4.fnolocal'), val: v_fnolocal, detail: `${fmt(totals.f_no_local_hours)} h x ${eur.format(data.conceptos_comunes.precio_festivo_no_local)}` });
-            if(v_diets > 0) devengosList.push({ name: t('calc.step4.diets'), val: v_diets, detail: `${fmt(totals.diets)} uds x ${eur.format(data.conceptos_comunes.precio_dieta)}` });
-            
-            variablesSuma = v_comp + v_prolong + v_night + v_sunday + v_flocal + v_fespecial + v_fnolocal + v_diets;
+        const result = calculateFullPayroll({
+            totals,
+            employee,
+            irpfPercent,
+            isProrrateada
+        });
+        if (!result) return;
+
+        const devengosList = [];
+        const safeTotals = totals || {};
+        const { variables: v, rates } = result;
+
+        if (v.v_comp > 0) devengosList.push({ name: t('calc.step4.comp_hours'), val: v.v_comp, detail: `${fmt(safeTotals.comp_hours)} h x ${eur.format(rates.p_hora)}` });
+        if (v.v_prolong > 0) devengosList.push({ name: t('calc.step4.prolongation'), val: v.v_prolong, detail: `${fmt(v.prolongationHours)} h x ${eur.format(rates.p_hora)}` });
+        if (v.v_night > 0) devengosList.push({ name: t('calc.step4.night_hours'), val: v.v_night, detail: `${fmt(safeTotals.night_hours)} h x ${eur.format(rates.p_nocturnidad)}` });
+        if (v.v_sunday > 0) devengosList.push({ name: t('calc.step4.sunday_hours'), val: v.v_sunday, detail: `${fmt(safeTotals.sunday_hours)} h x ${eur.format(rates.p_domingo)}` });
+        if (v.v_flocal > 0) devengosList.push({ name: t('calc.step4.flocal'), val: v.v_flocal, detail: `${fmt(safeTotals.f_local_hours)} h x ${eur.format(rates.p_flocal)}` });
+        if (v.v_fespecial > 0) devengosList.push({ name: t('calc.step4.fespecial'), val: v.v_fespecial, detail: `${fmt(safeTotals.f_especial_hours)} h x ${eur.format(rates.p_fespecial)}` });
+        if (v.v_fnolocal > 0) devengosList.push({ name: t('calc.step4.fnolocal'), val: v.v_fnolocal, detail: `${fmt(safeTotals.f_no_local_hours)} h x ${eur.format(rates.p_fnolocal)}` });
+        if (v.v_diets > 0) devengosList.push({ name: t('calc.step4.diets'), val: v.v_diets, detail: `${fmt(safeTotals.diets)} uds x ${eur.format(rates.p_dieta)}` });
+
+        if (result.isProrrateada) {
+            devengosList.push({ name: t('calc.step5.pp_verano'), val: result.prorrataUnaPaga, detail: '' });
+            devengosList.push({ name: t('calc.step5.pp_invierno'), val: result.prorrataUnaPaga, detail: '' });
         }
-        
-        const sumaParaAcuenta = fijosSuma + variablesSuma;
-        const aCuentaConvenio = sumaParaAcuenta * 0.0404;
-        
-        const prorrataUnaPaga = basePagaExtra * 1.0404 / 12;
-        const prorrataMensualPagasExtras = prorrataUnaPaga * 2;
-        
-        let totalDevengado = fijosSuma + variablesSuma + aCuentaConvenio;
-        
-        if (isProrrateada) {
-            devengosList.push({ name: t('calc.step5.pp_verano'), val: prorrataUnaPaga, detail: '' });
-            devengosList.push({ name: t('calc.step5.pp_invierno'), val: prorrataUnaPaga, detail: '' });
-            totalDevengado += prorrataMensualPagasExtras;
-        }
-        
-        const baseIRPF = totalDevengado;
-        const baseCC = totalDevengado - prolongationSuma + (isProrrateada ? 0 : prorrataMensualPagasExtras);
-        const baseAT = totalDevengado + (isProrrateada ? 0 : prorrataMensualPagasExtras);
-        
-        const dedIRPF = baseIRPF * (irpfPercent / 100);
-        const dedCC = baseCC * 0.047;
-        const dedMEI = baseCC * 0.0015;
-        const dedFP = baseAT * 0.0010;
-        const dedDesempleo = baseAT * 0.0155;
-        
-        const totalDeducciones = dedIRPF + dedCC + dedMEI + dedFP + dedDesempleo;
-        const liquido = totalDevengado - totalDeducciones;
 
         simResult = {
-            salarioBase, compFormacion, antiguedad, plusAsistencia,
-            devengosList, aCuentaConvenio, totalDevengado,
-            isProrrateada, prorrataMensualPagasExtras,
-            baseIRPF, baseCC, baseAT,
-            dedIRPF, dedCC, dedMEI, dedFP, dedDesempleo, totalDeducciones,
-            liquido
+            ...result,
+            devengosList
         };
         hasSimulated = true;
     }

@@ -16,6 +16,8 @@
     --color-festivo-local: #9d4edd;
     --color-festivo-especial: #f4a261;
     --color-festivo-nolocal: #2a9d8f;
+    --color-vacation: #10b981;
+    --color-vacation-light: #ecfdf5;
     
     /* Shadows */
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
@@ -212,6 +214,7 @@ label {
 input[type="text"],
 input[type="number"],
 input[type="month"],
+input[type="date"],
 input[type="time"],
 select {
     width: 100%;

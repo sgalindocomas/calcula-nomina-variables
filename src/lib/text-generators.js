@@ -1,3 +1,5 @@
+import { parseLocalDate } from './payroll-logic.js';
+
 export function generateClaimText(shifts, totals, monthText, owedData, abonadoData, t) {
     const sortedDates = Object.keys(shifts).sort();
     const monthNames = [
@@ -12,15 +14,19 @@ export function generateClaimText(shifts, totals, monthText, owedData, abonadoDa
     
     sortedDates.forEach(dateStr => {
         const shift = shifts[dateStr];
-        if (shift.type === 'none') return;
+        if (!shift || shift.type === 'none') return;
         
-        const d = new Date(dateStr);
+        const d = parseLocalDate(dateStr);
         const formatStr = `${d.getDate()}/${monthNames[d.getMonth()]} ${shift.unidad || ''} ${shift.duration}h`;
         
         if (shift.type === 'ordinaria') {
             ordText.push(formatStr.trim());
         } else if (shift.type === 'complementaria') {
             compText.push(formatStr.trim());
+        }
+        if (shift.extraShift && shift.extraShift.duration > 0) {
+            const extraStr = `${d.getDate()}/${monthNames[d.getMonth()]} ${shift.extraShift.unidad || ''} ${shift.extraShift.duration}h`;
+            compText.push(extraStr.trim());
         }
     });
     
@@ -141,15 +147,19 @@ export function generateInfoText(shifts, totals, monthText, t) {
     
     sortedDates.forEach(dateStr => {
         const shift = shifts[dateStr];
-        if (shift.type === 'none') return;
+        if (!shift || shift.type === 'none') return;
         
-        const d = new Date(dateStr);
+        const d = parseLocalDate(dateStr);
         const formatStr = `${d.getDate()}/${monthNames[d.getMonth()]} ${shift.unidad || ''} ${shift.duration}h`;
         
         if (shift.type === 'ordinaria') {
             ordText.push(formatStr.trim());
         } else if (shift.type === 'complementaria') {
             compText.push(formatStr.trim());
+        }
+        if (shift.extraShift && shift.extraShift.duration > 0) {
+            const extraStr = `${d.getDate()}/${monthNames[d.getMonth()]} ${shift.extraShift.unidad || ''} ${shift.extraShift.duration}h`;
+            compText.push(extraStr.trim());
         }
     });
     

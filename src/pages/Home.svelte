@@ -28,6 +28,12 @@
             <p>{t('home.calc_desc')}</p>
         </a>
 
+        <a href="./calendario.html" class="tool-card">
+            <div class="tool-icon">📅</div>
+            <h3>{t('home.cal_title')}</h3>
+            <p>{t('home.cal_desc')}</p>
+        </a>
+
         <a href="./ced.html" class="tool-card">
             <div class="tool-icon">🏖️</div>
             <h3>{t('home.ced_title')}</h3>
@@ -39,12 +45,6 @@
             <h3>{t('home.docs_title')}</h3>
             <p>{t('home.docs_desc')}</p>
         </a>
-        
-        <div class="tool-card future-tool">
-            <div class="tool-icon">🛠️</div>
-            <h3>{t('home.future_title')}</h3>
-            <p>{t('home.future_desc')}</p>
-        </div>
     </main>
 
     <!-- Affiliation Banner -->

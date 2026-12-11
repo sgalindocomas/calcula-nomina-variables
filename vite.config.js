@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         calculadora: 'calculadora.html',
+        calendario: 'calendario.html',
         ced: 'ced.html',
         documentos: 'documentos.html'
       }
