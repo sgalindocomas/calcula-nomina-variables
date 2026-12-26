@@ -1,7 +1,9 @@
 <script>
+    import { onMount } from 'svelte';
     import { countVacationDaysInYear, extractPeriodShifts } from '../lib/calendar-engine.js';
     import { calculateTotals, generatePayrollCycle } from '../lib/payroll-logic.js';
     import { calendarStore, dismissPrivacyBanner } from '../lib/calendar-store.svelte.js';
+    import { DIETAS_STORAGE_KEY, loadSavedDiets } from '../lib/dietas-store.js';
     import { t } from '../lib/i18n/index.svelte.js';
 
     import LanguageSelector from '../components/LanguageSelector.svelte';
@@ -27,6 +29,39 @@
     let editingDateObj = $state(null);
     let modalIntent = $state('edit');
     let showPayrollModal = $state(false);
+    let savedDiets = $state(loadSavedDiets());
+
+    function refreshDiets() {
+        savedDiets = loadSavedDiets();
+    }
+
+    onMount(() => {
+        const onStorage = (e) => {
+            if (!e.key || e.key === DIETAS_STORAGE_KEY) refreshDiets();
+        };
+        window.addEventListener('focus', refreshDiets);
+        window.addEventListener('storage', onStorage);
+
+        // Support deep-link from /dietas: ./calendario.html?fecha=YYYY-MM-DD
+        const params = new URLSearchParams(window.location.search);
+        const qDate = params.get('fecha');
+        if (qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate)) {
+            const [y, m, d] = qDate.split('-').map(Number);
+            if (y && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                viewYear = y;
+                viewMonth = m;
+                activeView = 'calendar';
+                if (calendarStore.isConfigured) {
+                    openDayModal(new Date(y, m - 1, d), 'edit');
+                }
+            }
+        }
+
+        return () => {
+            window.removeEventListener('focus', refreshDiets);
+            window.removeEventListener('storage', onStorage);
+        };
+    });
 
     const fmt = (num) => (Number.isInteger(num) ? num : parseFloat(num.toFixed(2)));
 
@@ -164,6 +199,7 @@
                         <MonthCalendar
                             bind:year={viewYear}
                             bind:month={viewMonth}
+                            {savedDiets}
                             onSelectDay={openDayModal}
                         />
                     </div>
@@ -305,7 +341,7 @@
     </div>
 </footer>
 
-<DayEventModal bind:show={showDayModal} dateObj={editingDateObj} initialIntent={modalIntent} />
+<DayEventModal bind:show={showDayModal} dateObj={editingDateObj} initialIntent={modalIntent} {savedDiets} />
 <MonthPayrollModal bind:show={showPayrollModal} year={viewYear} month={viewMonth} />
 
 <CustomAlert />

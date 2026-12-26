@@ -4,6 +4,7 @@
         getEffectiveDayShift,
         isDateInVacations
     } from '../../lib/calendar-engine.js';
+    import { getDietsForDate } from '../../lib/dietas-store.js';
     import { formatDate, getHolidayInfo } from '../../lib/payroll-logic.js';
     import {
         calendarStore,
@@ -15,6 +16,7 @@
     let {
         year = $bindable(),
         month = $bindable(),
+        savedDiets = [],
         onSelectDay = null
     } = $props();
 
@@ -153,6 +155,8 @@
             {@const isSunday = date.getDay() === 0}
             {@const isToday = dateStr === todayStr}
             {@const isCutoff = date.getDate() === 15}
+            {@const linkedDiets = getDietsForDate(dateStr, savedDiets)}
+            {@const shownDiets = Math.max(Number(effectiveShift?.diets) || 0, linkedDiets.count)}
 
             <button
                 type="button"
@@ -184,9 +188,15 @@
                         {#if effectiveShift.extraShift}
                             <span class="mc-extra-pill">+{effectiveShift.extraShift.duration}h</span>
                         {/if}
-                        {#if effectiveShift.diets > 0}
-                            <span class="mc-mini-icon" title={`${effectiveShift.diets} dietas`}>
-                                🍽️{#if effectiveShift.diets > 1}<small>×{effectiveShift.diets}</small>{/if}
+                        {#if shownDiets > 0}
+                            <span
+                                class="mc-mini-icon"
+                                class:mc-diet-linked={linkedDiets.count > 0}
+                                title={linkedDiets.count > 0
+                                    ? `${linkedDiets.count} dieta(s) registrada(s) · ${linkedDiets.totalServices} servicio(s)`
+                                    : `${shownDiets} dietas`}
+                            >
+                                🍽️{#if shownDiets > 1}<small>×{shownDiets}</small>{/if}
                             </span>
                         {/if}
                         {#if effectiveShift.prolongation > 0}
@@ -195,6 +205,15 @@
                     </span>
                 {:else if inVac}
                     <span class="mc-vac-icon" aria-hidden="true">🏖️</span>
+                {:else if linkedDiets.count > 0}
+                    <span class="mc-badges">
+                        <span
+                            class="mc-mini-icon mc-diet-linked"
+                            title={`${linkedDiets.count} dieta(s) registrada(s) · ${linkedDiets.totalServices} servicio(s)`}
+                        >
+                            🍽️{#if linkedDiets.count > 1}<small>×{linkedDiets.count}</small>{/if}
+                        </span>
+                    </span>
                 {/if}
             </button>
         {/each}
@@ -218,6 +237,13 @@
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
+    }
+
+    .mc-diet-linked {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: 6px;
+        padding: 0 2px;
     }
 
     .mc-nav {

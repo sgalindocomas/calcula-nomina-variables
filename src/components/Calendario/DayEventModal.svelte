@@ -1,5 +1,6 @@
 <script>
     import { findRestViolations, getEffectiveDayShift, isDateInVacations } from '../../lib/calendar-engine.js';
+    import { buildDietasUrl, getDietsForDate } from '../../lib/dietas-store.js';
     import { formatDate, getHolidayInfo } from '../../lib/payroll-logic.js';
     import {
         calendarStore,
@@ -14,7 +15,8 @@
     let {
         show = $bindable(false),
         dateObj = null,
-        initialIntent = 'edit'
+        initialIntent = 'edit',
+        savedDiets = []
     } = $props();
 
     const DURATIONS = [24, 16, 12, 8];
@@ -23,6 +25,7 @@
     let dateStr = $derived(dateObj ? formatDate(dateObj) : '');
     let vacMatch = $derived(dateStr ? isDateInVacations(dateStr, calendarStore.vacations) : null);
     let baseHoliday = $derived(dateObj ? getHolidayInfo(dateObj, {}) : null);
+    let linkedDayDiets = $derived(getDietsForDate(dateStr, savedDiets));
 
     let titleDate = $derived.by(() => {
         if (!dateObj) return '';
@@ -418,6 +421,51 @@
                             </button>
                         {/each}
                     </div>
+
+                    {#if linkedDayDiets.count > 0}
+                        <div class="dm-linked-diets">
+                            <div class="dm-linked-head">
+                                <span>📋 <strong>{linkedDayDiets.count}</strong> dieta(s) en Registro de Dietas ({linkedDayDiets.totalServices} serv.)</span>
+                                {#if linkedDayDiets.count > Number(diets)}
+                                    <button
+                                        type="button"
+                                        class="dm-apply-diet-btn"
+                                        onclick={() => diets = Math.min(2, linkedDayDiets.count)}
+                                    >
+                                        Aplicar ({Math.min(2, linkedDayDiets.count)})
+                                    </button>
+                                {/if}
+                            </div>
+
+                            {#each linkedDayDiets.diets as ld (ld.id)}
+                                <div class="dm-linked-diet-card">
+                                    <div class="dm-linked-diet-top">
+                                        <span class="dm-linked-badge" class:nocturna={ld.dietType === 'nocturna'}>
+                                            {ld.dietType === 'diurna' ? '☀️ Diurna' : '🌙 Nocturna'}
+                                        </span>
+                                        <a href={buildDietasUrl(dateStr, ld.dietType)} class="dm-linked-edit">
+                                            Ver / editar →
+                                        </a>
+                                    </div>
+                                    <div class="dm-linked-services">
+                                        {#each ld.services as svc (svc.id)}
+                                            <div class="dm-linked-svc">
+                                                <strong>Afec. {svc.afectado}</strong>
+                                                <span>{svc.horaInicio}{svc.horaFin ? ` → ${svc.horaFin}` : ''}</span>
+                                                {#if svc.lugarFin}
+                                                    <span class="dm-linked-loc">· {svc.lugarFin}</span>
+                                                {/if}
+                                            </div>
+                                        {/each}
+                                    </div>
+                                </div>
+                            {/each}
+                        </div>
+                    {:else}
+                        <a href={buildDietasUrl(dateStr)} class="dm-linked-add">
+                            + Registrar detalle en Dietas →
+                        </a>
+                    {/if}
                 </div>
 
                 <!-- Prolongation -->
@@ -738,6 +786,111 @@
     .dm-diets-row {
         display: flex;
         gap: 0.4rem;
+    }
+
+    .dm-linked-diets {
+        margin-top: 0.55rem;
+        padding: 0.6rem;
+        border: 1px solid #fde68a;
+        background: #fffbeb;
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .dm-linked-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        font-size: 0.78rem;
+        color: #92400e;
+    }
+
+    .dm-apply-diet-btn {
+        background: #f59e0b;
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-full);
+        padding: 0.18rem 0.55rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .dm-linked-diet-card {
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        padding: 0.45rem 0.55rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+    }
+
+    .dm-linked-diet-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+    }
+
+    .dm-linked-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.1rem 0.45rem;
+        border-radius: var(--radius-full);
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .dm-linked-badge.nocturna {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .dm-linked-edit {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--color-primary);
+        text-decoration: none;
+    }
+
+    .dm-linked-edit:hover {
+        text-decoration: underline;
+    }
+
+    .dm-linked-services {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .dm-linked-svc {
+        font-size: 0.78rem;
+        color: var(--color-text);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+    }
+
+    .dm-linked-loc {
+        color: var(--color-text-muted);
+    }
+
+    .dm-linked-add {
+        display: inline-block;
+        margin-top: 0.45rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--color-secondary);
+        text-decoration: none;
+    }
+
+    .dm-linked-add:hover {
+        text-decoration: underline;
     }
 
     .dm-chip {
