@@ -245,7 +245,20 @@
       "min_guaranteed": "Mínim garantit per conveni",
       "base_applied": "Base aplicable",
       "acuenta": "A compte conveni (+4,04%)",
-      "total_pay": "TOTAL A ABONAR EN NÒMINA (CED)"
+      "total_pay": "TOTAL A ABONAR EN NÒMINA (CED)",
+      "worker_label": "Treballador/a",
+      "company_label": "Empresa"
+    },
+    "pdf_modal": {
+      "title": "Dades opcionals per al PDF",
+      "desc": "De forma voluntària, pots afegir el teu nom complet i empresa perquè apareguin a totes les pàgines del PDF (útil per adjuntar-lo en una possible demanda de quantitats).",
+      "name_label": "Nom complet (opcional)",
+      "name_placeholder": "Ex. Nom Cognom1 Cognom2",
+      "company_label": "Empresa (opcional)",
+      "company_placeholder": "Selecciona una empresa...",
+      "btn_cancel": "Cancel·lar",
+      "btn_skip": "Generar sense dades",
+      "btn_generate": "Generar PDF"
     },
     "logic": {
       "cobrado": "(Cobrat {months} mesos)",

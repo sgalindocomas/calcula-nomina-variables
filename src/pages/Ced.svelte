@@ -26,7 +26,32 @@
         return monthData;
     }));
 
+    const COMPANIES = [
+        'Ambulàncies Catalunya',
+        'Ambulàncies Domingo',
+        'Ambulàncies Lázaro',
+        'Ambulàncies Tomàs',
+        'Direxis Salud',
+        'Falck Servicios Sanitarios',
+        'Ivemon Ambulàncies Egara',
+        'Lafuente Transport Sanitari',
+        'Sanir Movilidad Sanitaria',
+        'TSC (Transport Sanitari de Catalunya) (HTGroup)'
+    ];
+
     let results = $state(null);
+    let showPdfModal = $state(false);
+    let pdfFullName = $state('');
+    let pdfCompany = $state('');
+
+    function openPdfModal() {
+        if (!results) return;
+        showPdfModal = true;
+    }
+
+    function closePdfModal() {
+        showPdfModal = false;
+    }
 
     function calculateCED() {
         if (window.umami) {
@@ -113,9 +138,18 @@
             document.getElementById('results-box')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }, 50);
     }
-    async function generatePDF() {
+    async function generatePDF(includeIdentity = false) {
         try {
         if (!results) return;
+
+        const cleanName = includeIdentity ? pdfFullName.trim() : '';
+        const cleanCompany = includeIdentity ? pdfCompany.trim() : '';
+        const hasIdentity = Boolean(cleanName || cleanCompany);
+        const identityLines = [];
+        if (cleanName) identityLines.push(`${t('ced.pdf.worker_label')}: ${cleanName}`);
+        if (cleanCompany) identityLines.push(`${t('ced.pdf.company_label')}: ${cleanCompany}`);
+
+        showPdfModal = false;
         
         const imgUrl = "./ccoo.png";
         let logoDataUrl = null;
@@ -134,9 +168,15 @@
         const doc = new jsPDF();
         const margin = 14;
         const pageW = doc.internal.pageSize.getWidth();
+        const identityBoxY = 34;
+        const identityBoxH = identityLines.length > 1 ? 13 : 8;
+        const titleY = hasIdentity ? identityBoxY + identityBoxH + 10 : 45;
+        const tableStartY = titleY + 10;
+        const tableMarginTop = hasIdentity ? identityBoxY + identityBoxH + 5 : 40;
         
         const addHeader = () => {
             doc.setFontSize(16);
+            doc.setTextColor(0);
             doc.setFont("helvetica", "bold");
             doc.text("Agrupació Ambulàncies", margin, 20);
             doc.setFontSize(10);
@@ -147,6 +187,32 @@
             if (logoDataUrl) {
                 doc.addImage(logoDataUrl, 'PNG', pageW - margin - 35, 12, 35, 12);
             }
+
+            if (hasIdentity) {
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(margin, identityBoxY, pageW - (margin * 2), identityBoxH, 1.5, 1.5, 'FD');
+
+                doc.setFontSize(9);
+                doc.setTextColor(30, 41, 59);
+                identityLines.forEach((line, i) => {
+                    const colonIdx = line.indexOf(':');
+                    const label = colonIdx !== -1 ? line.slice(0, colonIdx + 1) : line;
+                    const value = colonIdx !== -1 ? line.slice(colonIdx + 1) : '';
+                    const lineY = identityBoxY + 5.3 + (i * 5);
+                    doc.setFont("helvetica", "bold");
+                    doc.text(label, margin + 3, lineY);
+                    if (value) {
+                        const labelW = doc.getTextWidth(label + ' ');
+                        doc.setFont("helvetica", "normal");
+                        doc.text(value.trim(), margin + 3 + labelW, lineY, {
+                            maxWidth: pageW - (margin * 2) - 6 - labelW
+                        });
+                    }
+                });
+                doc.setTextColor(0);
+            }
         };
 
         // --- PAGE 1: DATOS INTRODUCIDOS ---
@@ -154,9 +220,9 @@
         
         doc.setFontSize(14);
         doc.setFont("helvetica", "bold");
-        doc.text(t('ced.pdf.title_data'), margin, 45);
+        doc.text(t('ced.pdf.title_data'), margin, titleY);
         
-        let currentY = 55;
+        let currentY = tableStartY;
         
         const tableData = [];
         MONTHS.forEach((month, idx) => {
@@ -178,7 +244,7 @@
                 theme: 'striped',
                 headStyles: { fillColor: [186, 12, 47] },
                 styles: { cellPadding: 3, fontSize: 10, valign: 'middle' },
-                margin: { top: 40, left: margin, right: margin, bottom: 20 },
+                margin: { top: tableMarginTop, left: margin, right: margin, bottom: 20 },
                 didDrawPage: function(data) {
                     if (data.pageNumber > 1) addHeader();
                 }
@@ -195,7 +261,7 @@
         
         doc.setFontSize(14);
         doc.setFont("helvetica", "bold");
-        doc.text(t('ced.pdf.title_results'), margin, 45);
+        doc.text(t('ced.pdf.title_results'), margin, titleY);
         
         const calcData = results.details.map(d => [
             d.label,
@@ -205,12 +271,13 @@
         ]);
         
         autoTable(doc, {
-            startY: 55,
+            startY: tableStartY,
             head: [[t('ced.pdf.col_concept'), t('ced.pdf.col_appearance'), t('ced.pdf.col_avg'), t('ced.pdf.col_status')]],
             body: calcData,
             theme: 'striped',
             headStyles: { fillColor: [186, 12, 47] },
             styles: { cellPadding: 3, fontSize: 10 },
+            margin: { top: tableMarginTop, left: margin, right: margin, bottom: 20 },
             columnStyles: {
                 2: { halign: 'right' },
                 3: { halign: 'center' }
@@ -223,6 +290,9 @@
                         doc.setTextColor(0, 150, 0);
                     }
                 }
+            },
+            didDrawPage: function(data) {
+                if (data.pageNumber > 1) addHeader();
             }
         });
         
@@ -356,7 +426,7 @@
                     {results.noteText}
                 </div>
                 <div class="text-center mt-15">
-                    <button type="button" class="btn btn-outline w-full max-w-300" onclick={generatePDF}>📄 {t('ced.results.btn_pdf')}</button>
+                    <button type="button" class="btn btn-outline w-full max-w-300" onclick={openPdfModal}>📄 {t('ced.results.btn_pdf')}</button>
                 </div>
             </div>
         {/if}
@@ -398,5 +468,67 @@
     </div>
 </footer>
 
+<!-- Optional PDF Identity Modal -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="modal-overlay" class:open={showPdfModal} onclick={(e) => { if (e.target === e.currentTarget) closePdfModal(); }}>
+    <div class="modal-content ced-pdf-modal" role="dialog" aria-modal="true" aria-labelledby="ced-pdf-modal-title">
+        <h3 id="ced-pdf-modal-title" class="text-primary mb-05">{t('ced.pdf_modal.title')}</h3>
+        <p class="ced-pdf-modal-desc">{t('ced.pdf_modal.desc')}</p>
+
+        <div class="input-group mb-1">
+            <label for="ced-pdf-fullname">{t('ced.pdf_modal.name_label')}</label>
+            <input
+                type="text"
+                id="ced-pdf-fullname"
+                placeholder={t('ced.pdf_modal.name_placeholder')}
+                bind:value={pdfFullName}
+            />
+        </div>
+
+        <div class="input-group mb-15">
+            <label for="ced-pdf-company">{t('ced.pdf_modal.company_label')}</label>
+            <select id="ced-pdf-company" bind:value={pdfCompany}>
+                <option value="">{t('ced.pdf_modal.company_placeholder')}</option>
+                {#each COMPANIES as company}
+                    <option value={company}>{company}</option>
+                {/each}
+            </select>
+        </div>
+
+        <div class="ced-pdf-modal-actions">
+            <button type="button" class="btn btn-primary" onclick={() => generatePDF(true)}>
+                📄 {t('ced.pdf_modal.btn_generate')}
+            </button>
+            <button type="button" class="btn btn-outline" onclick={() => generatePDF(false)}>
+                {t('ced.pdf_modal.btn_skip')}
+            </button>
+            <button type="button" class="btn btn-secondary" onclick={closePdfModal}>
+                {t('ced.pdf_modal.btn_cancel')}
+            </button>
+        </div>
+    </div>
+</div>
+
 <InstallPrompt />
+
+<style>
+    .ced-pdf-modal {
+        max-width: 460px;
+        text-align: left;
+    }
+
+    .ced-pdf-modal-desc {
+        font-size: 0.9rem;
+        color: var(--color-text-muted);
+        margin-bottom: 1.25rem;
+        line-height: 1.45;
+    }
+
+    .ced-pdf-modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+</style>
 

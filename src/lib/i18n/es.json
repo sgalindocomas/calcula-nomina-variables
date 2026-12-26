@@ -245,7 +245,20 @@
       "min_guaranteed": "Mínimo garantizado por convenio",
       "base_applied": "Base aplicable",
       "acuenta": "A cuenta convenio (+4,04%)",
-      "total_pay": "TOTAL A ABONAR EN NÓMINA (CED)"
+      "total_pay": "TOTAL A ABONAR EN NÓMINA (CED)",
+      "worker_label": "Trabajador/a",
+      "company_label": "Empresa"
+    },
+    "pdf_modal": {
+      "title": "Datos opcionales para el PDF",
+      "desc": "De forma voluntaria, puedes añadir tu nombre completo y empresa para que aparezcan en todas las páginas del PDF (útil para adjuntarlo en una posible demanda de cantidades).",
+      "name_label": "Nombre completo (opcional)",
+      "name_placeholder": "Ej. Nombre Apellido1 Apellido2",
+      "company_label": "Empresa (opcional)",
+      "company_placeholder": "Selecciona una empresa...",
+      "btn_cancel": "Cancelar",
+      "btn_skip": "Generar sin datos",
+      "btn_generate": "Generar PDF"
     },
     "logic": {
       "cobrado": "(Cobrado {months} meses)",
