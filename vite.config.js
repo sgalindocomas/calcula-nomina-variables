@@ -3,7 +3,20 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [
+    svelte(),
+    {
+      name: 'dietas-clean-url',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/dietas' || req.url === '/dietas/') {
+            req.url = '/dietas.html'
+          }
+          next()
+        })
+      }
+    }
+  ],
   base: './',
   build: {
     rollupOptions: {
@@ -12,7 +25,8 @@ export default defineConfig({
         calculadora: 'calculadora.html',
         calendario: 'calendario.html',
         ced: 'ced.html',
-        documentos: 'documentos.html'
+        documentos: 'documentos.html',
+        dietas: 'dietas.html'
       }
     }
   }
