@@ -304,17 +304,18 @@
     },
     "tabs": {
       "calendar": "Calendari",
-      "builder": "Constructor",
+      "summary": "Resum",
+      "builder": "Editor",
       "vacations": "Vacances",
-      "profile": "Perfil"
+      "profile": "Configuració"
     },
     "wizard": {
-      "step1": "Perfil",
+      "step1": "Configuració",
       "step2": "Torns",
       "step3": "Vacances",
-      "step1_title": "1. Configura el teu perfil laboral",
+      "step1_title": "1. Configuració laboral",
       "step1_desc": "Aquestes dades serveixen com a base per calcular les teves guàrdies, variables i nòmina cada mes.",
-      "step2_title": "2. Constructor de calendari",
+      "step2_title": "2. Editor de calendari",
       "step2_desc": "Pinta el teu patró o tria una repetició fins a final d'any. També podràs afegir o modificar dies més endavant.",
       "step3_title": "3. Períodes de vacances",
       "step3_desc": "Per defecte tens 2 quinzenes. Durant les vacances, els torns del patró s'oculten automàticament.",
@@ -325,7 +326,7 @@
       "alert_profile": "Si us plau, selecciona la teva categoria professional i antiguitat."
     },
     "profile": {
-      "title": "Perfil i Condicions",
+      "title": "Configuració i Condicions",
       "desc": "Ajusta la teva categoria, torn habitual i IRPF aproximat.",
       "category": "Categoria Professional",
       "category_placeholder": "Selecciona una categoria...",
@@ -337,11 +338,11 @@
       "default_unidad": "Unitat habitual (opcional)",
       "default_unidad_placeholder": "Ex. B-12 / Base",
       "prorrata": "Pagues extres prorratejades",
-      "saved_toast": "Perfil guardat correctament",
+      "saved_toast": "Configuració guardada correctament",
       "trienio_unit": "triennis"
     },
     "builder": {
-      "title": "Constructor de Calendari",
+      "title": "Editor de Calendari",
       "desc": "Genera automàticament el teu quadrant anual pintant un patró o configurant repeticions.",
       "mode_pattern": "Pintar patró",
       "mode_every_n": "Cada N dies",
@@ -391,7 +392,9 @@
       "btn_delete": "Eliminar",
       "btn_add": "+ Afegir període",
       "total_days": "Total dies de vacances: {count}",
-      "hint": "Els torns generats pel patró que coincideixin amb les teves vacances s'ometen automàticament en el càlcul de nòmina. Els esdeveniments manuals que afegeixis sí que es tenen en compte."
+      "hint": "Els torns generats pel patró que coincideixin amb les teves vacances s'ometen automàticament en el càlcul de nòmina. Els esdeveniments manuals que afegeixis sí que es tenen en compte.",
+      "banner_missing": "Falta configurar les vacances ({count}/30 dies del {year}).",
+      "banner_link": "Configurar vacances →"
     },
     "calendar": {
       "today_btn": "Avui",
@@ -465,18 +468,47 @@
       "period_natural": "Mes natural ({start} – {end})",
       "tab_nomina": "Nòmina Completa",
       "tab_variables": "Variables i Textos",
-      "no_profile_warning": "Configura la teva categoria i antiguitat a Perfil per calcular la nòmina.",
+      "no_profile_warning": "Configura la teva categoria i antiguitat a Configuració per calcular la nòmina.",
       "empty_shifts_hint": "No hi ha torns registrats en aquest període; es mostren únicament els conceptes fixos.",
       "variables_total": "Total Variables (+4,04%)",
       "no_variables": "No s'han generat conceptes variables en aquest període.",
       "bruto": "Brut",
       "deducciones": "Retencions",
-      "sync_profile_irpf": "Guardar IRPF i prorrata al meu perfil"
+      "sync_profile_irpf": "Guardar IRPF i prorrata a Configuració"
     },
     "privacy": {
       "title": "Les teves dades es guarden només al teu dispositiu",
       "text": "Tota la informació que introdueixis (perfil, torns, vacances i esdeveniments) s'emmagatzema únicament en aquest navegador i mai no s'envia a cap servidor extern.",
       "btn_ok": "Entès"
+    },
+    "summary": {
+      "title": "Resum Anual",
+      "subtitle": "Balanç de jornada bàsica ({base} h), complementàries i festius treballats",
+      "annual_journey": "Jornada laboral anual",
+      "base_label": "Jornada bàsica anual: {base} h",
+      "status_excess": "Sobren +{hours} h respecte a la jornada bàsica",
+      "status_deficit": "Falten {hours} h per completar la jornada bàsica",
+      "status_exact": "Jornada anual exacta (0 h de diferència)",
+      "ord_shifts": "{count} guàrdies ordinàries",
+      "comp_hours": "Hores complementàries",
+      "comp_shifts": "{count} extres",
+      "total_worked": "Total hores treballades",
+      "prolongation": "Prolongació",
+      "night_hours": "Nocturnitat",
+      "sunday_hours": "Diumenges",
+      "diets": "Dietes",
+      "vacations": "Vacances ({year})",
+      "days_unit": "{count} dies",
+      "holidays_title": "Festius coincidents amb guàrdia",
+      "holidays_count": "{count} guàrdies · {hours} h",
+      "holidays_empty": "No hi ha guàrdies que coincideixin amb festius el {year}.",
+      "monthly_title": "Desglossament per mesos",
+      "col_month": "Mes",
+      "col_ord": "Ord.",
+      "col_comp": "Extra",
+      "col_hol": "Fest.",
+      "col_diets": "Diet.",
+      "view_month_tip": "Veure mes al calendari"
     }
   }
 }

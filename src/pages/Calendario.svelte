@@ -1,5 +1,5 @@
 <script>
-    import { extractPeriodShifts } from '../lib/calendar-engine.js';
+    import { countVacationDaysInYear, extractPeriodShifts } from '../lib/calendar-engine.js';
     import { calculateTotals, generatePayrollCycle } from '../lib/payroll-logic.js';
     import { calendarStore, dismissPrivacyBanner } from '../lib/calendar-store.svelte.js';
     import { t } from '../lib/i18n/index.svelte.js';
@@ -11,6 +11,7 @@
 
     import SetupWizard from '../components/Calendario/SetupWizard.svelte';
     import MonthCalendar from '../components/Calendario/MonthCalendar.svelte';
+    import AnnualSummary from '../components/Calendario/AnnualSummary.svelte';
     import ScheduleBuilder from '../components/Calendario/ScheduleBuilder.svelte';
     import VacationsManager from '../components/Calendario/VacationsManager.svelte';
     import ProfileForm from '../components/Calendario/ProfileForm.svelte';
@@ -59,6 +60,9 @@
             ? t(`calc.categories.${calendarStore.profile.categoryKey}`)
             : '—'
     );
+    let viewedYearVacationDays = $derived(
+        countVacationDaysInYear(viewYear, calendarStore.vacations)
+    );
 
     function openDayModal(date, intent = 'edit') {
         editingDateObj = date;
@@ -106,7 +110,7 @@
     {#if !calendarStore.isConfigured}
         <SetupWizard onComplete={handleWizardComplete} />
     {:else}
-        <!-- View Switcher -->
+        <!-- View Switcher (3 main tabs) -->
         <nav class="cal-nav-tabs" aria-label={t('cal.header.title')}>
             <button
                 type="button"
@@ -120,11 +124,11 @@
             <button
                 type="button"
                 class="cal-nav-tab"
-                class:active={activeView === 'builder'}
-                onclick={() => activeView = 'builder'}
+                class:active={activeView === 'summary'}
+                onclick={() => activeView = 'summary'}
             >
-                <span class="cal-tab-ico" aria-hidden="true">🎨</span>
-                <span>{t('cal.tabs.builder')}</span>
+                <span class="cal-tab-ico" aria-hidden="true">📊</span>
+                <span>{t('cal.tabs.summary')}</span>
             </button>
             <button
                 type="button"
@@ -135,16 +139,23 @@
                 <span class="cal-tab-ico" aria-hidden="true">🏖️</span>
                 <span>{t('cal.tabs.vacations')}</span>
             </button>
-            <button
-                type="button"
-                class="cal-nav-tab"
-                class:active={activeView === 'profile'}
-                onclick={() => activeView = 'profile'}
-            >
-                <span class="cal-tab-ico" aria-hidden="true">⚙️</span>
-                <span>{t('cal.tabs.profile')}</span>
-            </button>
         </nav>
+
+        {#if activeView !== 'vacations' && viewedYearVacationDays < 30}
+            <div class="cal-vac-banner" role="status">
+                <div class="cal-vac-banner-text">
+                    <span aria-hidden="true">🏖️</span>
+                    <span>{t('cal.vacations.banner_missing', { count: viewedYearVacationDays, year: viewYear })}</span>
+                </div>
+                <button
+                    type="button"
+                    class="cal-vac-banner-link"
+                    onclick={() => activeView = 'vacations'}
+                >
+                    {t('cal.vacations.banner_link')}
+                </button>
+            </div>
+        {/if}
 
         <main class="cal-main">
             {#if activeView === 'calendar'}
@@ -210,8 +221,8 @@
                                 })}
                             </div>
                             <div class="cal-quick-actions">
-                                <button type="button" class="cal-link-pill" onclick={() => activeView = 'builder'}>
-                                    🎨 {t('cal.tabs.builder')}
+                                <button type="button" class="cal-link-pill" onclick={() => activeView = 'summary'}>
+                                    📊 {t('cal.tabs.summary')}
                                 </button>
                                 <button type="button" class="cal-link-pill" onclick={() => activeView = 'vacations'}>
                                     🏖️ {t('cal.tabs.vacations')}
@@ -223,12 +234,12 @@
                         </div>
                     </aside>
                 </div>
-            {:else if activeView === 'builder'}
-                <div class="cal-section-head">
-                    <h2>{t('cal.builder.title')}</h2>
-                    <p>{t('cal.builder.desc')}</p>
-                </div>
-                <ScheduleBuilder />
+            {:else if activeView === 'summary'}
+                <AnnualSummary
+                    year={viewYear}
+                    onChangeYear={(y) => viewYear = y}
+                    onJumpToMonth={(y, m) => { viewYear = y; viewMonth = m; activeView = 'calendar'; }}
+                />
             {:else if activeView === 'vacations'}
                 <div class="cal-section-head">
                     <h2>{t('cal.vacations.title')}</h2>
@@ -241,15 +252,30 @@
                     <p>{t('cal.profile.desc')}</p>
                 </div>
                 <ProfileForm showSaveButton={true} />
+
+                <details class="cal-builder-details mt-15">
+                    <summary class="cal-builder-summary">
+                        <span>🎨 {t('cal.builder.title')}</span>
+                    </summary>
+                    <div class="cal-builder-body">
+                        <p class="text-md mb-1">{t('cal.builder.desc')}</p>
+                        <ScheduleBuilder />
+                    </div>
+                </details>
             {/if}
         </main>
     {/if}
 
-    <!-- Back Home -->
-    <div class="text-center mt-15 mb-15">
+    <!-- Back Home & Profile shortcut -->
+    <div class="cal-bottom-actions">
         <a href="./index.html" class="btn btn-secondary" style="text-decoration: none;">
             ← {t('common.back_home')}
         </a>
+        {#if calendarStore.isConfigured && activeView !== 'profile'}
+            <button type="button" class="btn btn-outline" onclick={() => activeView = 'profile'}>
+                ⚙️ {t('cal.tabs.profile')}
+            </button>
+        {/if}
     </div>
 
     <!-- Affiliation Banner -->
@@ -356,6 +382,65 @@
         text-decoration: none;
     }
 
+    .cal-vac-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0.7rem 1rem;
+        background: #fffbeb;
+        border-bottom: 1px solid #fde68a;
+        color: #92400e;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    @media (min-width: 640px) {
+        .cal-vac-banner {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 1.5rem;
+        }
+    }
+
+    .cal-vac-banner-text {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .cal-vac-banner-link {
+        align-self: flex-start;
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #b45309;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .cal-vac-banner-link:hover {
+        color: #78350f;
+    }
+
+    @media (min-width: 640px) {
+        .cal-vac-banner-link {
+            align-self: center;
+        }
+    }
+
+    .cal-bottom-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.5rem 1rem;
+    }
+
     .cal-footer-link {
         text-decoration: none;
         color: inherit;
@@ -363,8 +448,8 @@
 
     .cal-nav-tabs {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.35rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
         padding: 0.65rem 0.75rem;
         background: var(--color-surface);
         border-bottom: 1px solid var(--color-border);
@@ -372,17 +457,17 @@
 
     .cal-nav-tab {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 0.15rem;
-        padding: 0.5rem 0.2rem;
+        gap: 0.35rem;
+        padding: 0.6rem 0.4rem;
         border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
         background: var(--color-bg);
         color: var(--color-text);
         font-family: inherit;
-        font-size: 0.72rem;
+        font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
         transition: var(--transition-fast);
@@ -401,11 +486,50 @@
             gap: 0.5rem;
         }
         .cal-nav-tab {
-            flex-direction: row;
-            gap: 0.4rem;
-            font-size: 0.9rem;
+            gap: 0.45rem;
+            font-size: 0.92rem;
             padding: 0.65rem 0.75rem;
         }
+    }
+
+    .cal-builder-details {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+    }
+
+    .cal-builder-summary {
+        padding: 0.9rem 1.15rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--color-primary);
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--color-bg);
+    }
+
+    .cal-builder-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .cal-builder-summary::after {
+        content: '+';
+        font-size: 1.35rem;
+        line-height: 1;
+        transition: transform 0.2s ease;
+    }
+
+    .cal-builder-details[open] .cal-builder-summary::after {
+        transform: rotate(45deg);
+    }
+
+    .cal-builder-body {
+        padding: 1rem 1.15rem;
+        border-top: 1px solid var(--color-border);
     }
 
     .cal-nav-tab.active {

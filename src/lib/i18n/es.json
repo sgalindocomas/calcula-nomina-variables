@@ -304,17 +304,18 @@
     },
     "tabs": {
       "calendar": "Calendario",
-      "builder": "Constructor",
+      "summary": "Resumen",
+      "builder": "Editor",
       "vacations": "Vacaciones",
-      "profile": "Perfil"
+      "profile": "Configuración"
     },
     "wizard": {
-      "step1": "Perfil",
+      "step1": "Configuración",
       "step2": "Turnos",
       "step3": "Vacaciones",
-      "step1_title": "1. Configura tu perfil laboral",
+      "step1_title": "1. Configuración laboral",
       "step1_desc": "Estos datos sirven como base para calcular tus guardias, variables y nómina cada mes.",
-      "step2_title": "2. Constructor de calendario",
+      "step2_title": "2. Editor de calendario",
       "step2_desc": "Pinta tu patrón o elige una repetición hasta fin de año. También podrás añadir o modificar días más adelante.",
       "step3_title": "3. Periodos de vacaciones",
       "step3_desc": "Por defecto tienes 2 quincenas. Durante las vacaciones, los turnos del patrón se ocultan automáticamente.",
@@ -325,7 +326,7 @@
       "alert_profile": "Por favor, selecciona tu categoría profesional y antigüedad."
     },
     "profile": {
-      "title": "Perfil y Condiciones",
+      "title": "Configuración y Condiciones",
       "desc": "Ajusta tu categoría, turno habitual e IRPF aproximado.",
       "category": "Categoría Profesional",
       "category_placeholder": "Selecciona una categoría...",
@@ -337,11 +338,11 @@
       "default_unidad": "Unidad habitual (opcional)",
       "default_unidad_placeholder": "Ej. B-12 / Base",
       "prorrata": "Pagas extras prorrateadas",
-      "saved_toast": "Perfil guardado correctamente",
+      "saved_toast": "Configuración guardada correctamente",
       "trienio_unit": "trienios"
     },
     "builder": {
-      "title": "Constructor de Calendario",
+      "title": "Editor de Calendario",
       "desc": "Genera automáticamente tu cuadrante anual pintando un patrón o configurando repeticiones.",
       "mode_pattern": "Pintar patrón",
       "mode_every_n": "Cada N días",
@@ -391,7 +392,9 @@
       "btn_delete": "Eliminar",
       "btn_add": "+ Añadir periodo",
       "total_days": "Total días de vacaciones: {count}",
-      "hint": "Los turnos generados por el patrón que coincidan con tus vacaciones se omiten automáticamente en el cálculo de nómina. Los eventos manuales que añadas sí se tienen en cuenta."
+      "hint": "Los turnos generados por el patrón que coincidan con tus vacaciones se omiten automáticamente en el cálculo de nómina. Los eventos manuales que añadas sí se tienen en cuenta.",
+      "banner_missing": "Falta configurar las vacaciones ({count}/30 días de {year}).",
+      "banner_link": "Configurar vacaciones →"
     },
     "calendar": {
       "today_btn": "Hoy",
@@ -465,18 +468,47 @@
       "period_natural": "Mes natural ({start} – {end})",
       "tab_nomina": "Nómina Completa",
       "tab_variables": "Variables y Textos",
-      "no_profile_warning": "Configura tu categoría y antigüedad en Perfil para calcular la nómina.",
+      "no_profile_warning": "Configura tu categoría y antigüedad en Configuración para calcular la nómina.",
       "empty_shifts_hint": "No hay turnos registrados en este periodo; se muestran únicamente los conceptos fijos.",
       "variables_total": "Total Variables (+4,04%)",
       "no_variables": "No se han generado conceptos variables en este periodo.",
       "bruto": "Bruto",
       "deducciones": "Retenciones",
-      "sync_profile_irpf": "Guardar IRPF y prorrata en mi perfil"
+      "sync_profile_irpf": "Guardar IRPF y prorrata en Configuración"
     },
     "privacy": {
       "title": "Tus datos se guardan solo en tu dispositivo",
       "text": "Toda la información que introduzcas (perfil, turnos, vacaciones y eventos) se almacena únicamente en este navegador y nunca se envía a ningún servidor externo.",
       "btn_ok": "Entendido"
+    },
+    "summary": {
+      "title": "Resumen Anual",
+      "subtitle": "Balance de jornada básica ({base} h), complementarias y festivos trabajados",
+      "annual_journey": "Jornada laboral anual",
+      "base_label": "Jornada básica anual: {base} h",
+      "status_excess": "Sobran +{hours} h respecto a la jornada básica",
+      "status_deficit": "Faltan {hours} h para completar la jornada básica",
+      "status_exact": "Jornada anual exacta (0 h de diferencia)",
+      "ord_shifts": "{count} guardias ordinarias",
+      "comp_hours": "Horas complementarias",
+      "comp_shifts": "{count} extras",
+      "total_worked": "Total horas trabajadas",
+      "prolongation": "Prolongación",
+      "night_hours": "Nocturnidad",
+      "sunday_hours": "Domingos",
+      "diets": "Dietas",
+      "vacations": "Vacaciones ({year})",
+      "days_unit": "{count} días",
+      "holidays_title": "Festivos coincidentes con guardia",
+      "holidays_count": "{count} guardias · {hours} h",
+      "holidays_empty": "No hay guardias que coincidan con festivos en {year}.",
+      "monthly_title": "Desglose por meses",
+      "col_month": "Mes",
+      "col_ord": "Ord.",
+      "col_comp": "Extra",
+      "col_hol": "Fest.",
+      "col_diets": "Diet.",
+      "view_month_tip": "Ver mes en el calendario"
     }
   }
 }
